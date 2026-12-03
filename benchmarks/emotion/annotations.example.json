@@ -1,0 +1,64 @@
+{
+  "samples": [
+    {
+      "kind": "photo",
+      "id": "photo-01",
+      "path": "photos/example.jpg",
+      "scene": "frontal",
+      "faces": [
+        {
+          "person_id": "person-01",
+          "region": { "x": 125, "y": 53, "w": 102, "h": 140 },
+          "emotion": "happy"
+        }
+      ]
+    },
+    {
+      "kind": "photo",
+      "id": "background-01",
+      "path": "photos/background.jpg",
+      "scene": "empty background",
+      "faces": []
+    },
+    {
+      "kind": "video",
+      "id": "video-01-segment-01",
+      "path": "videos/example.mp4",
+      "scene": "same expression while moving",
+      "start_s": 2,
+      "end_s": 3.5,
+      "frames": [
+        {
+          "time_s": 2,
+          "faces": [
+            {
+              "person_id": "person-02",
+              "region": { "x": 125, "y": 53, "w": 102, "h": 140 },
+              "emotion": "neutral"
+            }
+          ]
+        },
+        {
+          "time_s": 2.5,
+          "faces": [
+            {
+              "person_id": "person-02",
+              "region": { "x": 138, "y": 56, "w": 104, "h": 141 },
+              "emotion": "neutral"
+            }
+          ]
+        },
+        {
+          "time_s": 3,
+          "faces": [
+            {
+              "person_id": "person-02",
+              "region": { "x": 155, "y": 58, "w": 102, "h": 140 },
+              "emotion": "neutral"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

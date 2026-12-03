@@ -1,0 +1,11 @@
+**
+!webapp/
+!webapp/**
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!requirements_web.txt
+!deploy/
+!deploy/constraints-linux.txt
+**/__pycache__
+**/*.pyc
+**/.env*

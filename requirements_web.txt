@@ -1,0 +1,7 @@
+# DeepFace matches the exact upstream source used in the reference runs.
+deepface @ https://codeload.github.com/serengil/deepface/tar.gz/632617bfae55a9cc4d100bfbb9535249954d57a8#sha256=fc105b59fd8e46d3c01f1e9698b31eff448c6d4edc2a1473a3a771f3463794fb
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+pydantic==2.14.4
+Pillow==13.0.0

@@ -1,0 +1,25 @@
+name: Report a web app bug
+description: Report a reproducible problem with Local Expression Web
+title: "[Bug] "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the commit or image tag, operating system, browser, and startup command.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the page or API request, detector and model settings, and expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual result
+      description: Include relevant error messages. Use a public test fixture when sharing an example.
+    validations:
+      required: true

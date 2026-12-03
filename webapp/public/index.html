@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#131320">
+    <title>图片表情识别 · Local Expression Web</title>
+    <link rel="stylesheet" href="assets/images.css">
+    <script type="module" src="assets/images.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./" aria-label="Local Expression Web 图片识别首页">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span>Local Expression Web</span>
+        </a>
+        <nav class="header-nav" aria-label="识别方式">
+          <a href="./" aria-current="page">图片识别</a>
+          <a href="camera">摄像头识别</a>
+        </nav>
+        <a class="docs-link" href="docs" target="_blank" rel="noopener">接口文档</a>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">图片表情识别</h1>
+        <p>上传一张照片，查看每张人脸的表情分类得分。</p>
+      </section>
+
+      <section class="upload-zone" id="drop-zone" aria-label="上传图片">
+        <div class="upload-info">
+          <span class="upload-icon" aria-hidden="true"></span>
+          <div>
+            <p class="upload-title" id="upload-title">拖放图片到这里</p>
+            <p class="upload-detail" id="upload-detail">JPEG、PNG、BMP、WebP · 最大 10 MB</p>
+          </div>
+        </div>
+        <div class="upload-actions">
+          <input type="file" id="image-file" accept=".jpg,.jpeg,.png,.bmp,.webp" hidden>
+          <button class="button button-secondary" id="choose-image" type="button">选择图片</button>
+          <button class="button button-primary" id="analyze-image" type="button" disabled>开始识别</button>
+        </div>
+      </section>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <div class="workspace">
+        <div class="previews">
+          <section class="panel preview-panel" aria-labelledby="original-title">
+            <h2 id="original-title">原始图片</h2>
+            <div class="preview-surface">
+              <div class="empty-preview" id="original-empty">
+                <span class="picture-icon" aria-hidden="true"></span>
+                <p>尚未选择图片</p>
+              </div>
+              <img class="preview-media" id="original-preview" alt="所选原始图片" hidden>
+            </div>
+            <p class="image-meta" id="image-meta"></p>
+          </section>
+
+          <section class="panel preview-panel" aria-labelledby="result-title">
+            <h2 id="result-title">识别结果</h2>
+            <div class="preview-surface result-surface">
+              <div class="empty-preview" id="result-empty">
+                <span class="frame-icon" aria-hidden="true"></span>
+                <p id="result-message">等待识别</p>
+              </div>
+              <canvas class="preview-media" id="result-canvas" role="img" aria-label="带人脸框和表情标签的图片" hidden></canvas>
+            </div>
+            <div class="download-actions">
+              <label class="format-select">
+                <span class="sr-only">导出格式</span>
+                <select id="download-format" disabled>
+                  <option value="png">PNG</option>
+                  <option value="jpeg">JPEG</option>
+                </select>
+              </label>
+              <button class="button button-secondary download-button" id="download-image" type="button" disabled>下载标注图</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel scores-panel" id="scores-panel" aria-labelledby="scores-title">
+          <h2 id="scores-title">表情得分</h2>
+          <div class="scores-empty" id="scores-empty">
+            <span class="scores-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <p>识别后查看每张人脸的七类得分</p>
+          </div>
+          <div class="score-content" id="score-content" hidden>
+            <div class="face-picker" id="face-picker" role="group" aria-label="选择查看的人脸" hidden></div>
+            <div class="score-summary">
+              <p id="face-name"></p>
+              <div class="dominant"><strong id="dominant-emotion"></strong><span id="dominant-score"></span></div>
+            </div>
+            <ol class="score-list" id="score-list"></ol>
+          </div>
+        </section>
+      </div>
+      <p class="privacy-note">图片会发送到服务器，仅用于当次识别。</p>
+    </main>
+  </body>
+</html>

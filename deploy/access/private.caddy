@@ -1,0 +1,3 @@
+basic_auth {
+	"{$DEEPFACE_AUTH_USER}" "{$DEEPFACE_AUTH_HASH}"
+}

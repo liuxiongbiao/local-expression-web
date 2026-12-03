@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite Local Expression Web and the upstream projects used in your experiments."
+title: "Local Expression Web"
+type: software
+license: MIT
+authors:
+  - name: "Local Expression Web contributors"
+    website: "https://github.com/jg2ryn96-arch"
+references:
+  - type: software
+    title: "DeepFace"
+    authors:
+      - family-names: Serengil
+        given-names: Sefik Ilkin
+    url: "https://github.com/serengil/deepface"
+  - type: article
+    title: "Boosted LightFace: A Hybrid DNN and GBM Model for Boosted Facial Recognition"
+    authors:
+      - family-names: Serengil
+        given-names: Sefik Ilkin
+      - family-names: Ozpinar
+        given-names: Alper
+    year: 2026
+    doi: 10.35378/gujs.1794891
+    url: "https://dergipark.org.tr/en/pub/gujs/article/1794891"
+    journal: "Gazi University Journal of Science"
+    volume: "39"
+    issue: "1"
+    start: "452"
+    end: "466"
+    publisher: "Gazi University"
