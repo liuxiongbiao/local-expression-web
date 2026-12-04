@@ -1,6 +1,6 @@
 # 第三方项目与素材
 
-Local Expression Web 的应用开发由 [jg2ryn96-arch](https://github.com/jg2ryn96-arch) 维护，开发过程使用了 Codex。应用代码按 [MIT](LICENSE) 发布，其中保留了 DeepFace 的原版权与许可声明。组件、权重和数据各自适用下列来源的条款。
+Local Expression Web 的应用开发由 [liuxiongbiao](https://github.com/liuxiongbiao) 维护，开发过程使用了 Codex。应用代码按 [MIT](LICENSE) 发布，其中保留了 DeepFace 的原版权与许可声明。组件、权重和数据各自适用下列来源的条款。
 
 ## 代码和模型
 

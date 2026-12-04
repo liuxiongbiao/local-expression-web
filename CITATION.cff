@@ -5,7 +5,7 @@ type: software
 license: MIT
 authors:
   - name: "Local Expression Web contributors"
-    website: "https://github.com/jg2ryn96-arch"
+    website: "https://github.com/liuxiongbiao"
 references:
   - type: software
     title: "DeepFace"

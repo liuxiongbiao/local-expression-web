@@ -1,6 +1,6 @@
 # Local Expression Web
 
-基于 [DeepFace](https://github.com/serengil/deepface) 二次开发的本地表情识别与评测项目。用浏览器上传照片，或开启摄像头实时查看多人画框和七类表情得分。推理默认使用 ONNX Runtime CPU，由 [jg2ryn96-arch](https://github.com/jg2ryn96-arch) 维护。
+基于 [DeepFace](https://github.com/serengil/deepface) 二次开发的本地表情识别与评测项目。用浏览器上传照片，或开启摄像头实时查看多人画框和七类表情得分。推理默认使用 ONNX Runtime CPU，由 [liuxiongbiao](https://github.com/liuxiongbiao) 维护。
 
 Run seven-class facial expression estimation on photos and webcam frames with a local FastAPI server and CPU inference.
 
@@ -22,7 +22,14 @@ DeepFace 提供人脸检测、对齐、原版 Emotion 模型及 ONNX 推理工�
 
 ### Windows PowerShell
 
-克隆仓库或解压 GitHub 下载的 ZIP，在包含 `requirements_web.txt` 的目录打开 PowerShell。需要 Python 3.11。第一次安装及下载默认模型权重时，需要能访问 PyPI 和 GitHub。
+使用 Git 下载时，在要保存项目的目录执行下面两行。
+
+```powershell
+git clone https://github.com/liuxiongbiao/local-expression-web.git
+Set-Location .\local-expression-web
+```
+
+也可以从仓库页面下载并解压 ZIP，然后在包含 `requirements_web.txt` 的目录打开 PowerShell。需要 Python 3.11。第一次安装及下载默认模型权重时，需要能访问 PyPI 和 GitHub。
 
 ```powershell
 py -3.11 -m venv .venv
