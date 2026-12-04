@@ -67,7 +67,7 @@ Linux 服务器上的 Compose、Caddy、HTTPS、访问权限和回退配置见[�
 curl.exe --fail -F "img=@tests/web/fixtures/pair.png" -F "source=photo" http://127.0.0.1:8000/api/emotion
 ```
 
-响应包含解码后的 `image_width`、`image_height` 和 `results`。每张脸有 `region`（像素坐标 `x`、`y`、`w`、`h`）、`dominant_emotion` 和七类 `emotion` 得分。画面没有检测到脸时，`results` 为 `[]`。七类标签为愤怒、厌恶、恐惧、高兴、悲伤、惊讶和中性，表示模型对画面中可见表情的估计。 [接口实现](webapp/main.py#L233)
+响应包含解码后的 `image_width`、`image_height` 和 `results`。每张脸有 `region`（像素坐标 `x`、`y`、`w`、`h`）、`dominant_emotion` 和七类 `emotion` 得分。画面没有检测到脸时，`results` 为 `[]`。七类标签为愤怒、厌恶、恐惧、高兴、悲伤、惊讶和中性，表示模型对画面中可见表情的估计。 [接口实现](webapp/main.py)
 
 公开默认配置为 **YuNet 0.85 + MobileFaceNet**，两页都使用同一套检测设置。环境变量在启动前设置。
 

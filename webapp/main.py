@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from functools import partial
+from mimetypes import add_type
 from pathlib import Path
 from typing import Annotated, Any, Literal, get_args
 
@@ -199,6 +200,8 @@ app = FastAPI(title="Local Expression Web API", lifespan=lifespan)
 app.add_middleware(
     LimitEmotionUploads, requests_per_minute=int(os.getenv("DEEPFACE_RATE_LIMIT_PER_MINUTE", "0"))
 )
+# 浏览器会拒绝把 text/plain 的 .mjs 加载为 JavaScript 模块。
+add_type("text/javascript", ".mjs")
 app.mount("/assets", StaticFiles(directory=PUBLIC_DIR / "assets"), name="assets")
 
 
