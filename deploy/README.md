@@ -62,6 +62,6 @@ docker compose ps
 
 修改后运行 `docker compose up -d --no-build --wait --wait-timeout 120 app`。回到公开默认配置时，恢复 YuNet 和两个默认裁剪开关，再把三项表情模型变量清空。摄像头页可用 `/camera?smoothing=baseline` 对照旧平滑规则。
 
-需运行 ENet 或 DeepFace Emotion 的历史配置时，先核对模型的适用条款。Compose 应用网络为内部网络，私有验收需通过 Compose 覆盖文件为应用挂载已准备好的权重目录到 `/home/deepface/.deepface/weights`。绑定整个目录时，保留同目录的两个默认权重。公开构建始终使用默认模型。 [权重及文件名](../THIRD_PARTY_NOTICES.md)
+使用 ENet 或 DeepFace Emotion 时，先核对模型的适用条款。Compose 应用网络为内部网络，可用 Compose 覆盖文件把已准备好的权重目录挂载到 `/home/deepface/.deepface/weights`。绑定整个目录时，目录内需要包含两个默认权重。公开构建使用默认模型。 [权重及文件名](../THIRD_PARTY_NOTICES.md)
 
 更新时使用新的镜像标签，旧标签经测试后可用于回退。回退时把 `DEEPFACE_RELEASE` 改回已构建的标签并重新创建服务。迁移旧部署时，可用 `docker compose --project-name deepface-web` 沿用原有 Caddy 数据卷。

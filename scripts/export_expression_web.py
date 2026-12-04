@@ -16,6 +16,7 @@ PUBLIC_FILES = (
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md",
+    "benchmarks/emotion/README.md",
     "camera_demo.py",
     "image_demo.py",
     "requirements_web.txt",
@@ -23,6 +24,7 @@ PUBLIC_FILES = (
     "deploy/.env.example",
     "deploy/Dockerfile",
     "deploy/Dockerfile.dockerignore",
+    "deploy/README.md",
     "docs/demo-photo.png",
     "scripts/export_expression_web.py",
     "tests/web/fixtures/README.md",
@@ -34,10 +36,8 @@ PUBLIC_FILES = (
 )
 SOURCE_PATTERNS = (
     "benchmarks/emotion/*.py",
-    "benchmarks/emotion/*.md",
     "benchmarks/emotion/*.mjs",
     "benchmarks/emotion/annotations.example.json",
-    "deploy/*.md",
     "deploy/*.yml",
     "deploy/*.txt",
     "deploy/Caddyfile",

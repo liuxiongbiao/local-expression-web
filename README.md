@@ -16,7 +16,7 @@ DeepFace 提供人脸检测、对齐、原版 Emotion 模型及 ONNX 推理工�
 | 人脸定位和裁剪 | 默认用 YuNet 0.85 在原图中定位，再逐张脸对齐。低光或小脸场景可补检，重叠候选框会合并。可切回 OpenCV Haar 对照。 | [定位与裁剪](webapp/face_crops.py) |
 | 表情模型与输入来源 | 接入 OpenCV Zoo MobileFaceNet 与 EmotiEffLib ENet，并支持 DeepFace Emotion 对照。照片和摄像头可以独立选模。离线评测还支持 FER+。 | [模型配置](webapp/emotion_models.py) · [ONNX 候选模型](webapp/onnx_expression.py) |
 | 摄像头稳定性 | 支持长边 640 或 960 像素，每秒最多提交两帧并串行请求。按人关联结果、平滑最近三帧得分，显示低置信度提示并及时清理旧框。 | [采集与上传](webapp/public/assets/camera.js) · [时序规则](webapp/public/assets/camera-results.mjs) |
-| 回归评测与交付 | 提供照片和视频标注、固定裁图对照、错例归因及 CPU 延迟统计。包括可公开分享的测试素材、自动化回归和 Docker Compose 部署。 | [评测工具](benchmarks/emotion/README.md) · [测试夹具](tests/web/fixtures/README.md) · [部署说明](deploy/README.md) |
+| 评测与部署 | 可以用自己的照片和短片测量检测与识别表现，也可以用仓库自带的样图检查画框。提供自动化测试和 Docker Compose 部署。 | [评测用法](benchmarks/emotion/README.md) · [测试样图](tests/web/fixtures/README.md) · [部署说明](deploy/README.md) |
 
 ## 快速开始
 
@@ -79,18 +79,7 @@ curl.exe --fail -F "img=@tests/web/fixtures/pair.png" -F "source=photo" http://1
 | `DEEPFACE_YUNET_REFINE_INPUT` | 默认 `1`，在定位路径中启用低光补偿与小脸回查。 |
 | `DEEPFACE_PHOTO_EMOTION_MODEL`、`DEEPFACE_CAMERA_EMOTION_MODEL` | 可以分别设为 `mobilefacenet`、`enet_b2_7` 或 `deepface`。单页变量留空时继承 `DEEPFACE_EMOTION_MODEL`，三项留空时两页均用 MobileFaceNet。 |
 
-复测历史照片配置时，可在 PowerShell 中设置 `$env:DEEPFACE_PHOTO_EMOTION_MODEL = 'enet_b2_7'` 后重启。使用可选权重前，查阅模型对应的来源条款。容器内的权重挂载与配置切换见 [部署说明](deploy/README.md#切换与回退) 和 [第三方说明](THIRD_PARTY_NOTICES.md)。
-
-## 评测记录
-
-| 对照 | 样本与结果 |
-| --- | --- |
-| 人脸定位 | 4 段真实摄像头记录的 28 个标注帧中，YuNet 裁剪与输入优化前后的人脸框匹配从 **26/28 提升到 28/28**。 [定位报告](benchmarks/emotion/round-2-localization-report.md) |
-| 多模型对照 | DeepFace Emotion、MobileFaceNet、ENet 和 FER+ 用相同的 **56 张人脸裁图**比较，记录各类召回与 CPU 耗时。 [模型报告](benchmarks/emotion/round-3-model-comparison-report.md) |
-| 摄像头稳定性 | 同一批 14 段有标注短片上，显示标签变化从 **10 次降到 9 次**，包含进入或退出「表情不明确」。片段正确数为 **8/14**。 [摄像头报告](benchmarks/emotion/round-4-camera-report.md) |
-| 端到端参考结果 | 历史照片配置 ENet 判对 **10/14**，后端 P50 / P95 为 **83.62 / 173.62 ms**。历史摄像头配置 MobileFaceNet 判对 **8/14**，后端 P50 / P95 为 **55.47 / 112.99 ms**。 [错例报告](benchmarks/emotion/round-5-error-analysis-report.md) |
-
-端到端正确率以人工标注目标为分母，人脸框匹配且表情判对计为正确。漏检、重复框、背景误检和无法判定分别统计。表中结果对应当时的配置和参考样本，正式正确率需要目标环境中按人员划分的独立验收集。 [评测口径与复跑命令](benchmarks/emotion/README.md)
+要为照片页选用 ENet，在 PowerShell 中设置 `$env:DEEPFACE_PHOTO_EMOTION_MODEL = 'enet_b2_7'` 后重启。可选权重的来源条款、容器挂载和配置切换分别见 [第三方说明](THIRD_PARTY_NOTICES.md) 和 [部署说明](deploy/README.md#切换与回退)。
 
 ## 目录与验证
 
@@ -99,7 +88,7 @@ curl.exe --fail -F "img=@tests/web/fixtures/pair.png" -F "source=photo" http://1
 | [`webapp/`](webapp/) | FastAPI、图片解码、检测裁剪及表情推理。 |
 | [`webapp/public/`](webapp/public/) | 照片与摄像头页面及静态资源。 |
 | [`tests/web/`](tests/web/) | API、模型、桌面示例、摄像头回归及公开样图。 |
-| [`benchmarks/emotion/`](benchmarks/emotion/) | 批量评测、标注模板和历史对照报告。 |
+| [`benchmarks/emotion/`](benchmarks/emotion/) | 批量评测工具、标注模板和使用说明。 |
 | [`deploy/`](deploy/) | Dockerfile、Compose 和 Caddy 配置。 |
 | [`camera_demo.py`](camera_demo.py) 和 [`image_demo.py`](image_demo.py) | Windows 桌面演示入口。摄像头演示需要带 GUI 功能的 OpenCV 环境，图片演示使用 Tkinter。 |
 
