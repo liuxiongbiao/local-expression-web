@@ -1,16 +1,28 @@
 # Local Expression Web
 
-基于 DeepFace 的本地七类表情识别与评测工具。支持浏览器上传照片、摄像头实时画框及 CPU 推理。由 [jg2ryn96-arch](https://github.com/jg2ryn96-arch) 维护。
+基于 [DeepFace](https://github.com/serengil/deepface) 二次开发的本地表情识别与评测项目。用浏览器上传照片，或开启摄像头实时查看多人画框和七类表情得分。推理默认使用 ONNX Runtime CPU，由 [jg2ryn96-arch](https://github.com/jg2ryn96-arch) 维护。
 
-CPU-first browser app for seven-class facial expression estimation. It serves a photo page, a webcam page, and a benchmark suite for comparing detection and classification. Built on [DeepFace](https://github.com/serengil/deepface).
+Run seven-class facial expression estimation on photos and webcam frames with a local FastAPI server and CPU inference.
 
-![图片页对双人测试素材的画框和七类得分](docs/demo-photo.png)
+![用双人测试图运行照片识别页](docs/demo-photo.png)
 
-## 快速开始 · Quick start
+## 上游来源与二次开发
 
-克隆 GitHub 仓库或解压下载的 ZIP，在包含 `requirements_web.txt` 的目录打开终端。Windows 快速开始使用 Python 3.11，第一次安装和启动需访问 PyPI 和 GitHub，用于下载依赖及 YuNet、MobileFaceNet 权重。已有可用虚拟环境时，可以直接执行最后一行。
+DeepFace 提供人脸检测、对齐、原版 Emotion 模型及 ONNX 推理工具。本项目在这些接口之上加入网页应用和评测流程。安装时锁定上游提交 [`632617b`](https://github.com/serengil/deepface/tree/632617bfae55a9cc4d100bfbb9535249954d57a8)，版本及归档校验值记录在 [运行依赖](requirements_web.txt)。
 
-**Windows PowerShell**
+| 升级项 | 增加的功能 | 对应代码 |
+| --- | --- | --- |
+| 浏览器识别 | 用 FastAPI 接入照片与摄像头页面，共用一个多人表情 API。照片支持预览、切换人脸得分及下载带框的 PNG 或 JPEG。 | [后端](webapp/main.py) · [照片页](webapp/public/index.html) · [摄像头页](webapp/public/camera.html) |
+| 人脸定位和裁剪 | 默认用 YuNet 0.85 在原图中定位，再逐张脸对齐。低光或小脸场景可补检，重叠候选框会合并。可切回 OpenCV Haar 对照。 | [定位与裁剪](webapp/face_crops.py) |
+| 表情模型与输入来源 | 接入 OpenCV Zoo MobileFaceNet 与 EmotiEffLib ENet，并支持 DeepFace Emotion 对照。照片和摄像头可以独立选模。离线评测还支持 FER+。 | [模型配置](webapp/emotion_models.py) · [ONNX 候选模型](webapp/onnx_expression.py) |
+| 摄像头稳定性 | 支持长边 640 或 960 像素，每秒最多提交两帧并串行请求。按人关联结果、平滑最近三帧得分，显示低置信度提示并及时清理旧框。 | [采集与上传](webapp/public/assets/camera.js) · [时序规则](webapp/public/assets/camera-results.mjs) |
+| 回归评测与交付 | 提供照片和视频标注、固定裁图对照、错例归因及 CPU 延迟统计。包括可公开分享的测试素材、自动化回归和 Docker Compose 部署。 | [评测工具](benchmarks/emotion/README.md) · [测试夹具](tests/web/fixtures/README.md) · [部署说明](deploy/README.md) |
+
+## 快速开始
+
+### Windows PowerShell
+
+克隆仓库或解压 GitHub 下载的 ZIP，在包含 `requirements_web.txt` 的目录打开 PowerShell。需要 Python 3.11。第一次安装及下载默认模型权重时，需要能访问 PyPI 和 GitHub。
 
 ```powershell
 py -3.11 -m venv .venv
@@ -18,53 +30,73 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn webapp.main:app --host 127.0.0.1 --port 8000
 ```
 
-**Docker**
+启动完成后打开以下页面。已有可用环境时，日常启动可以直接执行最后一行。
+
+| 地址 | 用途 |
+| --- | --- |
+| [图片识别](http://127.0.0.1:8000/) | 上传 JPEG、PNG、BMP 或 WebP，查看结果并导出标注图片。 |
+| [摄像头识别](http://127.0.0.1:8000/camera) | 允许浏览器使用摄像头，查看实时画框和表情分数。 |
+| [交互式接口文档](http://127.0.0.1:8000/docs) | 查看请求格式，并在浏览器内测试 API。 |
+| [健康检查](http://127.0.0.1:8000/healthz) | 模型就绪后返回 `{"status":"ready"}`。 |
+
+可先上传[单人、双人和纯背景测试图](tests/web/fixtures/README.md)，预期分别得到 **1、2、0** 张脸。摄像头页面通过本机回环地址或 HTTPS 使用。开启后，抽样帧会发送给当前连接的 FastAPI 服务，并在该服务上处理。
+
+### Docker
+
+从仓库根目录运行。镜像构建时下载并校验默认的 YuNet、MobileFaceNet 权重。以下命令将服务绑定到本机，页面地址与 Windows 启动方式相同。
 
 ```bash
 docker build -f deploy/Dockerfile -t local-expression-web:local .
 docker run --rm -p 127.0.0.1:8000:8000 local-expression-web:local
 ```
 
-| 地址 | 功能 |
-| --- | --- |
-| [http://127.0.0.1:8000/](http://127.0.0.1:8000/) | 上传照片，查看人脸位置、七类得分，下载 PNG 或 JPEG |
-| [http://127.0.0.1:8000/camera](http://127.0.0.1:8000/camera) | 授权摄像头，实时查看多人表情和低置信度提示 |
-| [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | 查看 API，向 `POST /api/emotion` 上传 `img`，可用 `source=photo` 或 `source=camera` |
+Linux 服务器上的 Compose、Caddy、HTTPS、访问权限和回退配置见[部署说明](deploy/README.md)。
 
-用[单人、双人和纯背景图片](tests/web/fixtures/README.md)试跑，预期分别检测到 1、2、0 张脸。摄像头需要浏览器授权，使用本机回环地址或 HTTPS。启用摄像头后，抽样帧会发送给所连接的服务处理。
+## 接口与模型配置
 
-[Linux 与 Caddy 部署](deploy/README.md) · [评测与标注](benchmarks/emotion/README.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
-
-## 应用层开发
-
-- **界面与接口** · FastAPI 提供照片、摄像头与共用的多脸识别接口。前端显示每张脸的分数，支持导出带标注图片。 [服务入口](webapp/main.py)
-- **检测与裁剪** · 默认 YuNet 0.85，先检测再对齐，并在需要时进行低光补偿、小脸回查和重叠候选合并。支持切换到 OpenCV Haar。 [人脸裁剪](webapp/face_crops.py) · [第二轮评测](benchmarks/emotion/round-2-localization-report.md)
-- **模型对照** · 在固定裁图上比较 DeepFace Emotion、MobileFaceNet、ENet 与 FER+。照片和摄像头支持分别配置模型。公开版两路默认 MobileFaceNet。 [第三轮评测](benchmarks/emotion/round-3-model-comparison-report.md)
-- **摄像头稳定性** · 每秒最多提交两帧，按人关联人脸框，对三帧得分做时序平滑，并显示低置信度提示。 [结果处理](webapp/public/assets/camera-results.mjs) · [第四轮评测](benchmarks/emotion/round-4-camera-report.md)
-- **评测与部署** · 按标注框匹配并统计漏检、误检、重复框、表情错判和 CPU 延迟，提供自动化测试和 Compose 部署。 [评测脚本](benchmarks/emotion/README.md) · [部署配置](deploy/compose.yml)
-
-## 已记录的参考结果
-
-| 测试 | 样本与结果 |
-| --- | --- |
-| 定位优化 | 真实摄像头标注帧中，IoU 匹配从 26/28 提升到 28/28。 [定位报告](benchmarks/emotion/round-2-localization-report.md) |
-| 照片表情 | 历史照片配置 `enet_b2_7`，14 张中判对 10 张，后端 P50 / P95 为 83.62 / 173.62 ms。 [错例报告](benchmarks/emotion/round-5-error-analysis-report.md) |
-| 视频表情 | 历史摄像头配置 MobileFaceNet，14 段中判对 8 段，后端 P50 / P95 为 55.47 / 112.99 ms。 [错例报告](benchmarks/emotion/round-5-error-analysis-report.md) |
-
-上述结果来自小规模参考素材。正式正确率在目标环境的独立标注集上分别验收照片和摄像头。输出标签描述模型对可见面部表情的估计。
-
-## 配置与测试
-
-照片与摄像头的模型由 `DEEPFACE_PHOTO_EMOTION_MODEL` 和 `DEEPFACE_CAMERA_EMOTION_MODEL` 指定。复跑历史分流配置时，在启动命令前执行以下 PowerShell 设置，并遵循模型的来源条款。具体权重来源见[第三方说明](THIRD_PARTY_NOTICES.md)。
+`POST /api/emotion` 接收 multipart 表单。`img` 是图片文件，上限为 10 MB 和 1600 万像素。`source` 可选 `photo` 或 `camera`，省略时按照片处理。
 
 ```powershell
-$env:DEEPFACE_PHOTO_EMOTION_MODEL = 'enet_b2_7'
-$env:DEEPFACE_CAMERA_EMOTION_MODEL = 'mobilefacenet'
+curl.exe --fail -F "img=@tests/web/fixtures/pair.png" -F "source=photo" http://127.0.0.1:8000/api/emotion
 ```
 
-恢复公开版模型默认值时，清除这两项以及旧的共用变量 `DEEPFACE_EMOTION_MODEL`，然后重启服务。检测、构建和回退步骤见[部署说明](deploy/README.md)。
+响应包含解码后的 `image_width`、`image_height` 和 `results`。每张脸有 `region`（像素坐标 `x`、`y`、`w`、`h`）、`dominant_emotion` 和七类 `emotion` 得分。画面没有检测到脸时，`results` 为 `[]`。七类标签为愤怒、厌恶、恐惧、高兴、悲伤、惊讶和中性，表示模型对画面中可见表情的估计。 [接口实现](webapp/main.py#L233)
 
-安装测试依赖后，在仓库根目录运行 Python 和 Node.js 回归。浏览器复测及短片生成命令见[评测说明](benchmarks/emotion/README.md)。
+公开默认配置为 **YuNet 0.85 + MobileFaceNet**，两页都使用同一套检测设置。环境变量在启动前设置。
+
+| 变量 | 默认行为 |
+| --- | --- |
+| `DEEPFACE_FACE_DETECTOR` | 默认为 `yunet`，设为 `opencv` 可以使用 Haar 检测器。 |
+| `DEEPFACE_YUNET_SCORE_THRESHOLD` | YuNet 检测阈值，默认 `0.85`。 |
+| `DEEPFACE_YUNET_DETECT_BEFORE_ALIGN` | 默认 `1`，先在原图定位，再对齐每张脸。 |
+| `DEEPFACE_YUNET_REFINE_INPUT` | 默认 `1`，在定位路径中启用低光补偿与小脸回查。 |
+| `DEEPFACE_PHOTO_EMOTION_MODEL`、`DEEPFACE_CAMERA_EMOTION_MODEL` | 可以分别设为 `mobilefacenet`、`enet_b2_7` 或 `deepface`。单页变量留空时继承 `DEEPFACE_EMOTION_MODEL`，三项留空时两页均用 MobileFaceNet。 |
+
+复测历史照片配置时，可在 PowerShell 中设置 `$env:DEEPFACE_PHOTO_EMOTION_MODEL = 'enet_b2_7'` 后重启。使用可选权重前，查阅模型对应的来源条款。容器内的权重挂载与配置切换见 [部署说明](deploy/README.md#切换与回退) 和 [第三方说明](THIRD_PARTY_NOTICES.md)。
+
+## 评测记录
+
+| 对照 | 样本与结果 |
+| --- | --- |
+| 人脸定位 | 4 段真实摄像头记录的 28 个标注帧中，YuNet 裁剪与输入优化前后的人脸框匹配从 **26/28 提升到 28/28**。 [定位报告](benchmarks/emotion/round-2-localization-report.md) |
+| 多模型对照 | DeepFace Emotion、MobileFaceNet、ENet 和 FER+ 用相同的 **56 张人脸裁图**比较，记录各类召回与 CPU 耗时。 [模型报告](benchmarks/emotion/round-3-model-comparison-report.md) |
+| 摄像头稳定性 | 同一批 14 段有标注短片上，显示标签变化从 **10 次降到 9 次**，包含进入或退出「表情不明确」。片段正确数为 **8/14**。 [摄像头报告](benchmarks/emotion/round-4-camera-report.md) |
+| 端到端参考结果 | 历史照片配置 ENet 判对 **10/14**，后端 P50 / P95 为 **83.62 / 173.62 ms**。历史摄像头配置 MobileFaceNet 判对 **8/14**，后端 P50 / P95 为 **55.47 / 112.99 ms**。 [错例报告](benchmarks/emotion/round-5-error-analysis-report.md) |
+
+端到端正确率以人工标注目标为分母，人脸框匹配且表情判对计为正确。漏检、重复框、背景误检和无法判定分别统计。表中结果对应当时的配置和参考样本，正式正确率需要目标环境中按人员划分的独立验收集。 [评测口径与复跑命令](benchmarks/emotion/README.md)
+
+## 目录与验证
+
+| 路径 | 内容 |
+| --- | --- |
+| [`webapp/`](webapp/) | FastAPI、图片解码、检测裁剪及表情推理。 |
+| [`webapp/public/`](webapp/public/) | 照片与摄像头页面及静态资源。 |
+| [`tests/web/`](tests/web/) | API、模型、桌面示例、摄像头回归及公开样图。 |
+| [`benchmarks/emotion/`](benchmarks/emotion/) | 批量评测、标注模板和历史对照报告。 |
+| [`deploy/`](deploy/) | Dockerfile、Compose 和 Caddy 配置。 |
+| [`camera_demo.py`](camera_demo.py) 和 [`image_demo.py`](image_demo.py) | Windows 桌面演示入口。摄像头演示需要带 GUI 功能的 OpenCV 环境，图片演示使用 Tkinter。 |
+
+在 Windows 上安装测试依赖后运行 Python 测试。摄像头时序测试还需要 Node.js，仓库 CI 使用 Node.js 22。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements_web_test.txt
@@ -72,10 +104,8 @@ $env:DEEPFACE_CAMERA_EMOTION_MODEL = 'mobilefacenet'
 node --test tests/web/camera-results.test.mjs
 ```
 
-## 公开源码包
-
-在开发工作区运行 `python scripts/export_expression_web.py`，生成 `dist/local-expression-web.zip`。解压后的 `local-expression-web` 目录可作为独立 Git 仓库的根目录。包内提供应用、评测、测试、部署、生成的测试夹具和许可文件。DeepFace 源码由安装命令按固定提交获取。
+浏览器回归使用模拟摄像头和真实本地 API，可以复测多人画框、镜像、停止和下载。需要重新打包源码时，运行 `python scripts/export_expression_web.py`。 [浏览器回归说明](benchmarks/emotion/README.md#浏览器回归) · [打包脚本](scripts/export_expression_web.py)
 
 ## 许可与致谢
 
-应用使用 [MIT](LICENSE)。DeepFace 由 Sefik Ilkin Serengil 及上游贡献者开发，本项目使用固定的上游依赖。模型、数据和测试素材来源见[第三方许可与引用](THIRD_PARTY_NOTICES.md)及[引用文件](CITATION.cff)。
+应用使用 [MIT](LICENSE)。DeepFace 由 Sefik Ilkin Serengil 及贡献者开发，保留上游版权及许可。YuNet、MobileFaceNet、其他候选模型和评测素材各自适用其来源条款。公开夹具中的单人和双人图片是本项目生成的虚构人像，纯背景由代码生成。 [第三方许可与模型来源](THIRD_PARTY_NOTICES.md) · [引用信息](CITATION.cff)
