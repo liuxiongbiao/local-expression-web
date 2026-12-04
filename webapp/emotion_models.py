@@ -227,8 +227,11 @@ class MobileFaceNet:
     def __init__(self) -> None:
         verify_mobile_weights()
         self.session = build_session(file_name=MOBILE_WEIGHTS, source_url=MOBILE_WEIGHTS_URL)
+        # 让 Python 读取权重，以兼容 Windows 上含中文的缓存路径。
+        landmark_weights = np.frombuffer(verify_yunet_weights().read_bytes(), dtype=np.uint8)
         self.landmarks = cv2.FaceDetectorYN.create(
-            str(verify_yunet_weights()), "", (LANDMARK_INPUT_SIDE, LANDMARK_INPUT_SIDE),
+            "onnx", landmark_weights, np.empty(0, dtype=np.uint8),
+            (LANDMARK_INPUT_SIDE, LANDMARK_INPUT_SIDE),
             LANDMARK_SCORE_THRESHOLD,
         )
         self.landmark_crop(np.zeros((LANDMARK_INPUT_SIDE, LANDMARK_INPUT_SIDE, 3), dtype=np.uint8))

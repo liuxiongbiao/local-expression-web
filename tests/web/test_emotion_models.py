@@ -1,6 +1,8 @@
 """Regressions for model selection and the OpenCV Zoo inference contract."""
 
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -91,6 +93,27 @@ class SourceModelTest(TestCase):
 
 
 class MobileFaceNetTest(TestCase):
+    def test_landmark_weights_are_read_from_a_unicode_path(self):
+        with TemporaryDirectory() as directory:
+            weights = Path(directory) / "模型" / "yunet.onnx"
+            weights.parent.mkdir()
+            contents = b"landmark weights"
+            weights.write_bytes(contents)
+            with (
+                patch("webapp.emotion_models.verify_mobile_weights"),
+                patch("webapp.emotion_models.verify_yunet_weights", return_value=weights),
+                patch("webapp.emotion_models.build_session"),
+                patch("webapp.emotion_models.cv2.FaceDetectorYN.create") as create,
+                patch.object(MobileFaceNet, "landmark_crop"),
+                patch.object(MobileFaceNet, "run"),
+            ):
+                MobileFaceNet()
+
+        framework, buffer, config, *_ = create.call_args.args
+        self.assertEqual(framework, "onnx")
+        self.assertEqual(buffer.tobytes(), contents)
+        self.assertEqual(config.size, 0)
+
     def test_preprocess_converts_bgr_to_normalized_rgb_nchw(self):
         image = np.full((112, 112, 3), (0, 127, 255), dtype=np.uint8)
         data = mobile_input(image)

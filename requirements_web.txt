@@ -5,3 +5,5 @@ uvicorn==0.55.0
 python-multipart==0.0.34
 pydantic==2.14.4
 Pillow==13.0.0
+# OpenCV 4.9 added FaceDetectorYN loading from an in-memory model.
+opencv-contrib-python-headless>=4.9.0.80

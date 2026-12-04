@@ -8,7 +8,7 @@ CPU-first browser app for seven-class facial expression estimation. It serves a 
 
 ## 快速开始 · Quick start
 
-需要 Python 3.11。第一次安装会下载固定版本的 DeepFace，第一次启动会缓存 YuNet 和 MobileFaceNet 权重。已有可用虚拟环境时，可以直接执行最后一行。
+克隆 GitHub 仓库或解压下载的 ZIP，在包含 `requirements_web.txt` 的目录打开终端。Windows 快速开始使用 Python 3.11，第一次安装和启动需访问 PyPI 和 GitHub，用于下载依赖及 YuNet、MobileFaceNet 权重。已有可用虚拟环境时，可以直接执行最后一行。
 
 **Windows PowerShell**
 
